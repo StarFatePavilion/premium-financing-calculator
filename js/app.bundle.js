@@ -5522,16 +5522,20 @@ function bind() {
   }
 
   function setExportBusy(busy) {
-    const ids = ["btn-print", "btn-download-pdf", "btn-print-page"];
+    const ids = ["btn-print", "btn-print-results", "btn-download-pdf", "btn-print-page"];
     for (const id of ids) {
       const btn = document.getElementById(id);
       if (!btn) continue;
       btn.disabled = busy;
-      if (id === "btn-print") {
+      if (id === "btn-print" || id === "btn-print-results") {
         if (busy) btn.setAttribute("aria-busy", "true");
         else btn.removeAttribute("aria-busy");
       }
     }
+  }
+
+  function primaryExportButtons() {
+    return [document.getElementById("btn-print"), document.getElementById("btn-print-results")].filter(Boolean);
   }
 
   function proposalFileName() {
@@ -5839,10 +5843,10 @@ function bind() {
   }
 
   async function exportProposalPdf({ forceDownload = false } = {}) {
-    const primary = document.getElementById("btn-print");
+    const primaries = primaryExportButtons();
     setExportBusy(true);
     setExportStatus(t(state.lang, "exportPreparing"));
-    if (primary) primary.textContent = t(state.lang, "exportPreparing");
+    for (const primary of primaries) primary.textContent = t(state.lang, "exportPreparing");
     try {
       const blob = await generateProposalPdfBlob();
       const filename = proposalFileName();
@@ -5860,13 +5864,19 @@ function bind() {
       setExportStatus(t(state.lang, "exportFailed"));
     } finally {
       setExportBusy(false);
-      if (primary) primary.textContent = t(state.lang, "exportProposal");
+      for (const primary of primaries) primary.textContent = t(state.lang, "exportProposal");
     }
   }
 
   document.getElementById("btn-print").addEventListener("click", () => {
     exportProposalPdf();
   });
+  const resultsExportBtn = document.getElementById("btn-print-results");
+  if (resultsExportBtn) {
+    resultsExportBtn.addEventListener("click", () => {
+      exportProposalPdf();
+    });
+  }
   const downloadBtn = document.getElementById("btn-download-pdf");
   if (downloadBtn) {
     downloadBtn.addEventListener("click", () => {
