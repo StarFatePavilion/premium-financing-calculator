@@ -4960,21 +4960,31 @@ function renderCompare() {
   });
   rows.sort((a, b) => toHkd(b.profit, b.plan.currency, b.result.fx) - toHkd(a.profit, a.plan.currency, a.result.fx));
 
+  const profitHkds = rows.map((row) => toHkd(row.profit, row.plan.currency, row.result.fx));
+  const maxAbsProfit = Math.max(1, ...profitHkds.map((v) => Math.abs(v)));
+
   const heads = ["compareColPlan", "compareColYear", "compareColDown", "compareColProfit", "compareColAvr"];
   const thead = `<thead><tr>${heads.map((k) => `<th>${t(lang, k)}</th>`).join("")}</tr></thead>`;
   const body = rows
-    .map((row) => {
+    .map((row, idx) => {
       const isCur = row.planId === state.planId;
-      const pHkd = toHkd(row.profit, row.plan.currency, row.result.fx);
+      const pHkd = profitHkds[idx];
       const dHkd = row.downPaymentHkd;
-      const pcls = pHkd < 0 ? "neg" : "";
+      const isLoss = pHkd < 0;
+      const pcls = isLoss ? "neg" : "";
+      const barWidth = Math.min(100, (Math.abs(pHkd) / maxAbsProfit) * 100);
       const current = isCur ? " · " + t(lang, "compareCurrent") : "";
-      const name = `<span class="cmp-plan-name">${escapeHtml(officialName(row.plan, lang))}</span><span class="cmp-plan-meta">${escapeHtml(insurerName(row.plan, lang))} · ${escapeHtml(row.plan.planCode)} · ${escapeHtml(row.plan.currency)}${escapeHtml(current)}</span>`;
-      return `<tr class="${isCur ? "is-current" : ""}">
-        <th>${name}</th>
+      const name = `<span class="cmp-plan-name">${escapeHtml(officialName(row.plan, lang))}</span><span class="cmp-plan-meta">${escapeHtml(insurerName(row.plan, lang))} · ${escapeHtml(row.plan.planCode)} · ${escapeHtml(row.plan.currency)} · ${row.year}${escapeHtml(current)}</span>`;
+      return `<tr class="${isCur ? "is-current" : ""} ${isLoss ? "is-loss" : "is-gain"}" data-cmp-rank="${idx + 1}">
+        <th scope="row">${name}</th>
         <td data-label="${t(lang, "compareColYear")}">${row.year}</td>
         <td data-label="${t(lang, "compareColDown")}">${fmtMoney(dHkd, "HKD", lang)}</td>
-        <td class="${pcls}" data-label="${t(lang, "compareColProfit")}">${fmtMoney(pHkd, "HKD", lang)}</td>
+        <td class="cmp-profit-cell ${pcls}" data-label="${t(lang, "compareColProfit")}">
+          <div class="cmp-profit-bench">
+            <span class="cmp-bar" aria-hidden="true"><span class="cmp-bar-fill${isLoss ? " is-loss" : ""}" style="width:${barWidth.toFixed(1)}%"></span></span>
+            <strong class="cmp-profit-val tabular">${fmtMoney(pHkd, "HKD", lang)}</strong>
+          </div>
+        </td>
         <td class="${pcls}" data-label="${t(lang, "compareColAvr")}">${fmtPct(row.avr, 1)}</td>
       </tr>`;
     })
