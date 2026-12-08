@@ -5730,7 +5730,8 @@ function bind() {
   }
 
   /* PDF raster quality. Mobile Safari has a low canvas-memory budget, so phones
-     capture at a lower scale. Pages are encoded as JPEG (opaque cream paper). */
+     capture at a lower scale. Pages are encoded as JPEG (opaque cream paper).
+     Marker: ios-safe-export-v2 (visible-but-invisible capture root). */
   function exportRasterProfile() {
     const ua = navigator.userAgent || "";
     const iOS =
@@ -5741,10 +5742,12 @@ function bind() {
     const mobile = iOS || coarse || narrow;
     return {
       mobile,
-      scale: mobile ? 1.35 : 2,
+      iOS,
+      /* iPhone Safari: keep ~1.1; other coarse/narrow can sit a little higher. Desktop stays 2. */
+      scale: mobile ? (iOS ? 1.1 : 1.2) : 2,
       mime: "image/jpeg",
       format: "JPEG",
-      quality: mobile ? 0.92 : 0.95,
+      quality: mobile ? 0.9 : 0.95,
     };
   }
 
@@ -5776,8 +5779,18 @@ function bind() {
     const drawH = imgH * fit;
     const x = (pageW - drawW) / 2;
     const y = 0;
-    let dataUrl = canvas.toDataURL(profile.mime, profile.quality);
-    pdf.addImage(dataUrl, profile.format, x, y, drawW, drawH, undefined, "FAST");
+    let format = profile.format;
+    let dataUrl;
+    try {
+      dataUrl = canvas.toDataURL(profile.mime, profile.quality);
+      if (profile.mime === "image/jpeg" && dataUrl && !dataUrl.startsWith("data:image/jpeg")) {
+        format = "PNG";
+      }
+    } catch {
+      dataUrl = canvas.toDataURL("image/png");
+      format = "PNG";
+    }
+    pdf.addImage(dataUrl, format, x, y, drawW, drawH, undefined, "FAST");
     dataUrl = null;
   }
 
@@ -5842,17 +5855,39 @@ function bind() {
     });
   }
 
+  function prepareExportPageForCapture(pages, activeIndex) {
+    pages.forEach((page, idx) => {
+      if (idx === activeIndex) {
+        page.style.display = "block";
+        page.style.visibility = "visible";
+      } else {
+        page.style.display = "none";
+      }
+    });
+  }
+
   async function generateProposalPdfBlob() {
     await loadPdfLibraries();
     await waitForExportPaint();
     const root = buildProposalExportRoot();
     try {
+      /* Keep the export root on-screen but invisible. Huge negative left breaks
+         html2canvas bounds on iOS Safari (getBoundingClientRect ≈ -12000). */
+      root.style.position = "fixed";
+      root.style.left = "0";
+      root.style.top = "0";
+      root.style.opacity = "0";
+      root.style.pointerEvents = "none";
+      root.style.zIndex = "-1";
+      root.classList.add("is-export-capturing");
       await waitForExportPaint();
       const pages = [...root.querySelectorAll(".proposal-export-page")];
       const profile = exportRasterProfile();
       const pdf = createProposalPdf();
       for (let i = 0; i < pages.length; i++) {
         const page = pages[i];
+        prepareExportPageForCapture(pages, i);
+        await waitForExportPaint();
         let canvas = await window.html2canvas(page, {
           backgroundColor: CREAM_PAPER,
           scale: profile.scale,
@@ -5862,20 +5897,27 @@ function bind() {
           height: 1123,
           windowWidth: 794,
           windowHeight: 1123,
+          scrollX: 0,
+          scrollY: 0,
           onclone: (clonedDoc) => {
             const wrap = clonedDoc.querySelector(".proposal-export");
             if (wrap) {
               wrap.style.position = "static";
               wrap.style.left = "auto";
+              wrap.style.top = "auto";
+              wrap.style.opacity = "1";
               wrap.style.background = CREAM_PAPER;
               wrap.style.colorScheme = "only light";
+              wrap.style.pointerEvents = "none";
             }
-            clonedDoc.querySelectorAll(".proposal-export-sheet, .proposal-export-page").forEach((paper) => {
+            clonedDoc.querySelectorAll(".proposal-export-sheet, .proposal-export-page").forEach((paper, idx) => {
+              paper.style.display = idx === i ? "block" : "none";
               paper.style.background = CREAM_PAPER;
               paper.style.colorScheme = "only light";
               paper.style.width = "794px";
               paper.style.height = "1123px";
               paper.style.boxShadow = "none";
+              paper.style.opacity = "1";
             });
             clonedDoc.querySelectorAll(".proposal-export .year-card, .proposal-export .vs-card").forEach((card) => {
               card.style.boxShadow = "none";
@@ -5914,7 +5956,9 @@ function bind() {
         if (outcome === "shared" || outcome === "cancelled") setExportStatus("");
         else if (!statusEl || statusEl.textContent === preparing) setExportStatus("");
       }
-    } catch {
+    } catch (err) {
+      const reason = err && err.message === "pdf-libs" ? "pdf-libs" : "capture";
+      try { console.warn("[exportProposalPdf]", reason, err); } catch { /* ignore */ }
       setExportStatus(t(state.lang, "exportFailed"));
     } finally {
       setExportBusy(false);

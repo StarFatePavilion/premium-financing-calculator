@@ -2419,12 +2419,14 @@ details.fr-strip-disclosure > .fr-compare-strip {
 }
 
 
-/* Off-screen cream stationery for client-side PDF export.
+/* Cream stationery for client-side PDF export.
+   Keep the root on-screen but invisible (opacity:0). A huge negative left
+   makes html2canvas read getBoundingClientRect ≈ -12000 on iOS Safari and fail.
    Styles live on .proposal-export itself so the PDF never depends on
    @media print or on Android print colour inversion. */
 .proposal-export {
   position: fixed;
-  left: -12000px;
+  left: 0;
   top: 0;
   width: 794px;
   margin: 0;
@@ -2435,6 +2437,7 @@ details.fr-strip-disclosure > .fr-compare-strip {
   font-family: var(--sans);
   z-index: -1;
   pointer-events: none;
+  opacity: 0;
 }
 .proposal-export-sheet,
 .proposal-export-page {
