@@ -5729,27 +5729,65 @@ function bind() {
     return root;
   }
 
-  function canvasesToPdfBlob(canvases) {
-    const list = (Array.isArray(canvases) ? canvases : [canvases]).filter(Boolean);
+  /* PDF raster quality. Mobile Safari has a low canvas-memory budget, so phones
+     capture at a lower scale. Pages are encoded as JPEG (opaque cream paper). */
+  function exportRasterProfile() {
+    const ua = navigator.userAgent || "";
+    const iOS =
+      /iP(hone|ad|od)/.test(ua) ||
+      (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1);
+    const coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    const narrow = Math.min(window.innerWidth || Infinity, window.screen?.width || Infinity) <= 820;
+    const mobile = iOS || coarse || narrow;
+    return {
+      mobile,
+      scale: mobile ? 1.35 : 2,
+      mime: "image/jpeg",
+      format: "JPEG",
+      quality: mobile ? 0.92 : 0.95,
+    };
+  }
+
+  function releaseCanvas(canvas) {
+    if (!canvas) return;
+    try {
+      canvas.width = 0;
+      canvas.height = 0;
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function createProposalPdf() {
     const JsPDF = jsPdfConstructor();
-    const pdf = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+    return new JsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+  }
+
+  function addCanvasToPdf(pdf, canvas, pageIndex, profile) {
     const pageW = pdf.internal.pageSize.getWidth();
     const pageH = pdf.internal.pageSize.getHeight();
-    const fillCream = () => {
-      pdf.setFillColor(244, 239, 230);
-      pdf.rect(0, 0, pageW, pageH, "F");
-    };
+    if (pageIndex > 0) pdf.addPage();
+    pdf.setFillColor(244, 239, 230);
+    pdf.rect(0, 0, pageW, pageH, "F");
+    const imgW = pageW;
+    const imgH = (canvas.height * pageW) / canvas.width;
+    const fit = imgH > pageH ? pageH / imgH : 1;
+    const drawW = imgW * fit;
+    const drawH = imgH * fit;
+    const x = (pageW - drawW) / 2;
+    const y = 0;
+    let dataUrl = canvas.toDataURL(profile.mime, profile.quality);
+    pdf.addImage(dataUrl, profile.format, x, y, drawW, drawH, undefined, "FAST");
+    dataUrl = null;
+  }
+
+  function canvasesToPdfBlob(canvases) {
+    const list = (Array.isArray(canvases) ? canvases : [canvases]).filter(Boolean);
+    const profile = exportRasterProfile();
+    const pdf = createProposalPdf();
     list.forEach((canvas, i) => {
-      if (i > 0) pdf.addPage();
-      fillCream();
-      const imgW = pageW;
-      const imgH = (canvas.height * pageW) / canvas.width;
-      const scale = imgH > pageH ? pageH / imgH : 1;
-      const drawW = imgW * scale;
-      const drawH = imgH * scale;
-      const x = (pageW - drawW) / 2;
-      const y = 0;
-      pdf.addImage(canvas.toDataURL("image/png"), "PNG", x, y, drawW, drawH, undefined, "FAST");
+      addCanvasToPdf(pdf, canvas, i, profile);
+      releaseCanvas(canvas);
     });
     return pdf.output("blob");
   }
@@ -5811,11 +5849,13 @@ function bind() {
     try {
       await waitForExportPaint();
       const pages = [...root.querySelectorAll(".proposal-export-page")];
-      const canvases = [];
-      for (const page of pages) {
-        const canvas = await window.html2canvas(page, {
+      const profile = exportRasterProfile();
+      const pdf = createProposalPdf();
+      for (let i = 0; i < pages.length; i++) {
+        const page = pages[i];
+        let canvas = await window.html2canvas(page, {
           backgroundColor: CREAM_PAPER,
-          scale: 2,
+          scale: profile.scale,
           useCORS: true,
           logging: false,
           width: 794,
@@ -5844,9 +5884,13 @@ function bind() {
             clonedDoc.body.style.background = CREAM_PAPER;
           },
         });
-        canvases.push(canvas);
+        // Stream this page into the PDF, then free the bitmap before the next page.
+        addCanvasToPdf(pdf, canvas, i, profile);
+        releaseCanvas(canvas);
+        canvas = null;
+        await new Promise((resolve) => setTimeout(resolve, 0));
       }
-      return canvasesToPdfBlob(canvases);
+      return pdf.output("blob");
     } finally {
       root.remove();
     }
