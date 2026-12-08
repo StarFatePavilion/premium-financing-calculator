@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+HK:wght@500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261208e">
+  <link rel="stylesheet" href="css/styles.css?v=20261208f">
   <!-- ios-safe-export-v5-cachebust -->
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -201,6 +201,12 @@
           <div class="export-row export-row-results">
             <button type="button" class="btn-primary" id="btn-print-results" data-i18n="exportProposal">匯出提案</button>
             <button type="button" class="btn-ghost" id="btn-print-results-masked" data-i18n="exportProposalMasked">匯出提案（隱藏版）</button>
+            <div class="export-format-chooser" hidden role="group" data-i18n-aria="exportFormatTitle">
+              <span class="export-format-label" data-i18n="exportFormatTitle">選擇匯出格式</span>
+              <button type="button" class="btn-primary" data-export-format="pdf">PDF</button>
+              <button type="button" class="btn-ghost" data-export-format="png">PNG</button>
+              <button type="button" class="export-format-cancel" data-export-format="cancel" data-i18n="exportFormatCancel">取消</button>
+            </div>
           </div>
 
           <section class="year-compare" aria-labelledby="year-title">
@@ -465,6 +471,12 @@
         <button type="button" class="btn-ghost" id="btn-download-pdf" data-i18n="downloadPdf">下載 PDF</button>
         <button type="button" class="btn-ghost" id="btn-print-page" data-i18n="printProposal">列印</button>
         <p class="export-status" id="export-status" hidden role="status"></p>
+        <div class="export-format-chooser" hidden role="group" data-i18n-aria="exportFormatTitle">
+          <span class="export-format-label" data-i18n="exportFormatTitle">選擇匯出格式</span>
+          <button type="button" class="btn-primary" data-export-format="pdf">PDF</button>
+          <button type="button" class="btn-ghost" data-export-format="png">PNG</button>
+          <button type="button" class="export-format-cancel" data-export-format="cancel" data-i18n="exportFormatCancel">取消</button>
+        </div>
       </div>
     </main>
 
@@ -497,6 +509,6 @@
     </div>
   </div>
 
-  <script src="js/app.bundle.js?v=20261208e" defer></script>
+  <script src="js/app.bundle.js?v=20261208f" defer></script>
 </body>
 </html>

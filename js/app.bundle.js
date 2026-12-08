@@ -1962,6 +1962,11 @@ const STRINGS = {
     exportPreparing: "正在產生 PDF…",
     exportFailed: "未能產生 PDF，請再試或改用列印。",
     exportShareFallback: "未能分享，已改為下載 PDF。",
+    exportFormatTitle: "選擇匯出格式",
+    exportFormatCancel: "取消",
+    exportPreparingPng: "正在產生 PNG…",
+    exportFailedPng: "未能產生 PNG，請再試或改用列印。",
+    exportShareFallbackPng: "未能分享，已改為下載 PNG。",
     exportYearCompareHint: "下列為第 4 至 10 年的演示收益，其餘年份請自行參考網站。",
     exportOtherYear: "其他",
     exportOtherYearNote: "請自行參考網站",
@@ -2293,6 +2298,11 @@ const STRINGS = {
     exportPreparing: "正在生成 PDF…",
     exportFailed: "未能生成 PDF，请再试或改用打印。",
     exportShareFallback: "未能分享，已改为下载 PDF。",
+    exportFormatTitle: "选择导出格式",
+    exportFormatCancel: "取消",
+    exportPreparingPng: "正在生成 PNG…",
+    exportFailedPng: "未能生成 PNG，请再试或改用打印。",
+    exportShareFallbackPng: "未能分享，已改为下载 PNG。",
     exportYearCompareHint: "下列为第 4 至 10 年的演示收益，其余年份请自行参考网站。",
     exportOtherYear: "其他",
     exportOtherYearNote: "请自行参考网站",
@@ -2624,6 +2634,11 @@ const STRINGS = {
     exportPreparing: "Preparing PDF…",
     exportFailed: "The PDF could not be created. Try again, or print instead.",
     exportShareFallback: "Sharing was unavailable, so the PDF was downloaded.",
+    exportFormatTitle: "Choose export format",
+    exportFormatCancel: "Cancel",
+    exportPreparingPng: "Preparing PNG…",
+    exportFailedPng: "The PNG could not be created. Try again, or print instead.",
+    exportShareFallbackPng: "Sharing was unavailable, so the PNG was downloaded.",
     exportYearCompareHint: "Illustrated results for years 4 to 10 are shown below. For other years, please refer to the website.",
     exportOtherYear: "Other",
     exportOtherYearNote: "Please refer to the website",
@@ -5802,7 +5817,7 @@ function bind() {
     else if (printMq.addListener) printMq.addListener(onPrintMq);
   }
 
-  const PDF_ASSET_V = "20261208e";
+  const PDF_ASSET_V = "20261208f";
   const PDF_VENDOR_HTML2CANVAS = `js/vendor/html2canvas.min.js?v=${PDF_ASSET_V}`;
   const PDF_VENDOR_JSPDF = `js/vendor/jspdf.umd.min.js?v=${PDF_ASSET_V}`;
   const CREAM_PAPER = "#f4efe6";
@@ -6125,11 +6140,12 @@ function bind() {
       iOS,
       android,
       coarse,
-      /* Phones/tablets (incl. Samsung Android): scale 1 to cut canvas memory. Desktop stays 2. */
-      scale: mobile ? 1 : 2,
+      /* Only iOS Safari stays conservative (canvas-memory budget). Android / Samsung /
+         other mobile and desktop capture in HD. Marker: export-hd-android-v1. */
+      scale: iOS ? 1.5 : 2,
       mime: "image/jpeg",
       format: "JPEG",
-      quality: mobile ? 0.88 : 0.95,
+      quality: iOS ? 0.92 : 0.95,
     };
   }
 
@@ -6413,7 +6429,9 @@ function bind() {
     return { canvas, profile: retryProfile };
   }
 
-  async function generateProposalPdfBlob({ masked = false } = {}) {
+  /* Capture each A4 export page one at a time (releasing its canvas afterwards)
+     and hand it to onPage. Shared by the PDF and PNG exports. */
+  async function forEachProposalPageCanvas({ masked = false } = {}, onPage) {
     await loadPdfLibraries();
     await waitForExportPaint();
     const root = buildProposalExportRoot({ masked });
@@ -6425,35 +6443,134 @@ function bind() {
       const pages = [...root.querySelectorAll(".proposal-export-page")];
       if (!pages.length) throw new Error("no-pages");
       const profile = exportRasterProfile();
-      const pdf = createProposalPdf();
       for (let i = 0; i < pages.length; i++) {
         const page = pages[i];
         prepareExportPageForCapture(pages, i);
         await waitForExportPaint();
+        let canvas = null;
         try {
-          const { canvas, profile: usedProfile } = await captureExportPage(page, i, profile);
-          addCanvasToPdf(pdf, canvas, i, usedProfile);
-          releaseCanvas(canvas);
+          const captured = await captureExportPage(page, i, profile);
+          canvas = captured.canvas;
+          await onPage(canvas, i, captured.profile);
         } catch (pageErr) {
           try { console.warn("[exportProposalPdf] page", i + 1, pageErr); } catch { /* ignore */ }
           throw pageErr;
+        } finally {
+          releaseCanvas(canvas);
         }
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
-      return pdf.output("blob");
     } finally {
       try { shield.remove(); } catch { /* ignore */ }
       root.remove();
     }
   }
 
-  async function exportProposalPdf({ forceDownload = false, masked = false } = {}) {
-    const actionButtons = masked ? maskedExportButtons() : primaryExportButtons();
-    const labelKey = masked ? "exportProposalMasked" : "exportProposal";
-    setExportBusy(true);
-    setExportStatus(t(state.lang, "exportPreparing"));
-    for (const btn of actionButtons) btn.textContent = t(state.lang, "exportPreparing");
+  async function generateProposalPdfBlob({ masked = false } = {}) {
+    const pdf = createProposalPdf();
+    await forEachProposalPageCanvas({ masked }, (canvas, i, usedProfile) => {
+      addCanvasToPdf(pdf, canvas, i, usedProfile);
+    });
+    return pdf.output("blob");
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      if (!canvas || !(canvas.width > 0) || !(canvas.height > 0)) {
+        reject(new Error("empty-canvas"));
+        return;
+      }
+      if (typeof canvas.toBlob === "function") {
+        try {
+          canvas.toBlob((blob) => {
+            if (blob && blob.size > 0) resolve(blob);
+            else reject(new Error("empty-dataurl"));
+          }, "image/png");
+          return;
+        } catch {
+          /* fall through to data URL */
+        }
+      }
+      try {
+        const url = canvas.toDataURL("image/png");
+        const comma = url.indexOf(",");
+        const bin = atob(url.slice(comma + 1));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        resolve(new Blob([bytes], { type: "image/png" }));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  /* One PNG per A4 page, same raster profile (HD scale) as the PDF export. */
+  async function generateProposalPngBlobs({ masked = false } = {}) {
+    const out = [];
+    await forEachProposalPageCanvas({ masked }, async (canvas) => {
+      out.push(await canvasToPngBlob(canvas));
+    });
+    return out;
+  }
+
+  function proposalPngFileNames(count) {
+    const base = proposalFileName().replace(/\.pdf$/i, "");
+    return Array.from({ length: count }, (_, i) => `${base}-p${i + 1}.png`);
+  }
+
+  async function downloadPngsSequentially(blobs) {
+    const names = proposalPngFileNames(blobs.length);
+    for (let i = 0; i < blobs.length; i++) {
+      downloadPdfBlob(blobs[i], names[i]);
+      if (i < blobs.length - 1) await new Promise((resolve) => setTimeout(resolve, 350));
+    }
+    return "downloaded";
+  }
+
+  async function shareOrDownloadPngs(blobs, { masked = false } = {}) {
+    const names = proposalPngFileNames(blobs.length);
+    const files = blobs.map((blob, i) => new File([blob], names[i], { type: "image/png" }));
+    let shareable = false;
     try {
+      shareable = !!(navigator.share && typeof navigator.canShare === "function" && navigator.canShare({ files }));
+    } catch {
+      shareable = false;
+    }
+    if (shareable) {
+      try {
+        await navigator.share({
+          files,
+          title: t(state.lang, "printDocTitle"),
+          text: proposalShareCopy({ masked }),
+        });
+        return "shared";
+      } catch (err) {
+        if (err && err.name === "AbortError") return "cancelled";
+        /* fall through to downloads */
+      }
+    }
+    await downloadPngsSequentially(blobs);
+    if (shareable) setExportStatus(t(state.lang, "exportShareFallbackPng"));
+    return "downloaded";
+  }
+
+  async function exportProposalPdf({ forceDownload = false, masked = false, format = "pdf" } = {}) {
+    const png = format === "png";
+    const preparingKey = png ? "exportPreparingPng" : "exportPreparing";
+    setExportBusy(true);
+    setExportStatus(t(state.lang, preparingKey));
+    try {
+      if (png) {
+        const blobs = await generateProposalPngBlobs({ masked });
+        const outcome = forceDownload
+          ? await downloadPngsSequentially(blobs)
+          : await shareOrDownloadPngs(blobs, { masked });
+        const statusEl = document.getElementById("export-status");
+        const preparing = t(state.lang, preparingKey);
+        if (outcome === "shared" || outcome === "cancelled") setExportStatus("");
+        else if (!statusEl || statusEl.textContent === preparing) setExportStatus("");
+        return;
+      }
       const blob = await generateProposalPdfBlob({ masked });
       const filename = proposalFileName();
       if (forceDownload) {
@@ -6476,38 +6593,82 @@ function bind() {
       else if (rawMsg) reason = rawMsg;
       const detail = `${reason}${rawMsg && rawMsg !== reason ? `: ${rawMsg}` : ""}`.slice(0, 80);
       try { console.warn("[exportProposalPdf]", reason, err); } catch { /* ignore */ }
-      setExportStatus(`${t(state.lang, "exportFailed")} (${detail})`);
+      setExportStatus(`${t(state.lang, png ? "exportFailedPng" : "exportFailed")} (${detail})`);
     } finally {
       setExportBusy(false);
-      for (const btn of actionButtons) btn.textContent = t(state.lang, labelKey);
     }
   }
 
-  document.getElementById("btn-print").addEventListener("click", () => {
-    exportProposalPdf();
+  /* Format chooser: tapping an export button reveals PDF / PNG choices in the same row. */
+  let exportChoice = { masked: false, forceDownload: false, chooser: null };
+
+  function exportChoosers() {
+    return [...document.querySelectorAll(".export-format-chooser")];
+  }
+
+  function closeExportChoosers() {
+    for (const c of exportChoosers()) c.hidden = true;
+    exportChoice.chooser = null;
+  }
+
+  function openExportChooser(trigger, { masked = false, forceDownload = false } = {}) {
+    const row = trigger && trigger.closest ? trigger.closest(".export-row") : null;
+    const chooser = (row && row.querySelector(".export-format-chooser")) || exportChoosers()[0];
+    if (!chooser) {
+      exportProposalPdf({ masked, forceDownload, format: "pdf" });
+      return;
+    }
+    const reopen = !chooser.hidden && exportChoice.masked === masked && exportChoice.forceDownload === forceDownload;
+    closeExportChoosers();
+    if (reopen) return;
+    exportChoice = { masked, forceDownload, chooser };
+    chooser.hidden = false;
+    const first = chooser.querySelector('[data-export-format="pdf"]');
+    if (first) {
+      try { first.focus({ preventScroll: true }); } catch { first.focus(); }
+    }
+  }
+
+  for (const chooser of exportChoosers()) {
+    chooser.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-export-format]");
+      if (!btn || !chooser.contains(btn)) return;
+      const choice = btn.getAttribute("data-export-format");
+      const { masked, forceDownload } = exportChoice;
+      closeExportChoosers();
+      if (choice === "cancel") return;
+      exportProposalPdf({ masked, forceDownload, format: choice === "png" ? "png" : "pdf" });
+    });
+  }
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") closeExportChoosers();
+  });
+
+  document.getElementById("btn-print").addEventListener("click", (ev) => {
+    openExportChooser(ev.currentTarget);
   });
   const resultsExportBtn = document.getElementById("btn-print-results");
   if (resultsExportBtn) {
-    resultsExportBtn.addEventListener("click", () => {
-      exportProposalPdf();
+    resultsExportBtn.addEventListener("click", (ev) => {
+      openExportChooser(ev.currentTarget);
     });
   }
   const maskedExportBtn = document.getElementById("btn-print-masked");
   if (maskedExportBtn) {
-    maskedExportBtn.addEventListener("click", () => {
-      exportProposalPdf({ masked: true });
+    maskedExportBtn.addEventListener("click", (ev) => {
+      openExportChooser(ev.currentTarget, { masked: true });
     });
   }
   const resultsMaskedBtn = document.getElementById("btn-print-results-masked");
   if (resultsMaskedBtn) {
-    resultsMaskedBtn.addEventListener("click", () => {
-      exportProposalPdf({ masked: true });
+    resultsMaskedBtn.addEventListener("click", (ev) => {
+      openExportChooser(ev.currentTarget, { masked: true });
     });
   }
   const downloadBtn = document.getElementById("btn-download-pdf");
   if (downloadBtn) {
-    downloadBtn.addEventListener("click", () => {
-      exportProposalPdf({ forceDownload: true });
+    downloadBtn.addEventListener("click", (ev) => {
+      openExportChooser(ev.currentTarget, { forceDownload: true });
     });
   }
   prefetchPdfLibraries();
