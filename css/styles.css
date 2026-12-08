@@ -2424,9 +2424,10 @@ details.fr-strip-disclosure > .fr-compare-strip {
 
 /* Cream stationery for client-side PDF export.
    Keep opacity:1 so Safari/html2canvas still paint the subtree. Hide with
-   clip-path (geometry stays at left:0/top:0 — avoids negative bounds that
-   broke capture with left:-12000). Do not use opacity:0 or z-index:-1.
-   Marker: ios-safe-export-v4-color.
+   clip-path on iOS (geometry at left:0/top:0). On Android/Samsung, JS clears
+   clip-path and relies on .proposal-export-capture-shield (clip-path has
+   bitten Chrome/WebView + html2canvas). Do not use opacity:0 or z-index:-1.
+   Marker: ios-safe-export-v5-cachebust.
    Styles live on .proposal-export itself so the PDF never depends on
    @media print or on Android print colour inversion. */
 .proposal-export {

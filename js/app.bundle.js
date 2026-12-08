@@ -5802,8 +5802,9 @@ function bind() {
     else if (printMq.addListener) printMq.addListener(onPrintMq);
   }
 
-  const PDF_VENDOR_HTML2CANVAS = "js/vendor/html2canvas.min.js";
-  const PDF_VENDOR_JSPDF = "js/vendor/jspdf.umd.min.js";
+  const PDF_ASSET_V = "20261208e";
+  const PDF_VENDOR_HTML2CANVAS = `js/vendor/html2canvas.min.js?v=${PDF_ASSET_V}`;
+  const PDF_VENDOR_JSPDF = `js/vendor/jspdf.umd.min.js?v=${PDF_ASSET_V}`;
   const CREAM_PAPER = "#f4efe6";
   const vendorScriptPromises = new Map();
 
@@ -6109,7 +6110,7 @@ function bind() {
 
   /* PDF raster quality. Mobile Safari has a low canvas-memory budget, so phones
      capture at a lower scale. Pages are encoded as JPEG (opaque cream paper).
-     Marker: ios-safe-export-v4-color (opacity:1 + clip-path; sanitize color(srgb); no color-mix). */
+     Marker: ios-safe-export-v5-cachebust (opacity:1 + clip-path; harden color sanitize; asset ?v=). */
   function exportRasterProfile() {
     const ua = navigator.userAgent || "";
     const iOS =
@@ -6117,15 +6118,18 @@ function bind() {
       (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1);
     const coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
     const narrow = Math.min(window.innerWidth || Infinity, window.screen?.width || Infinity) <= 820;
-    const mobile = iOS || coarse || narrow;
+    const android = /Android/i.test(ua);
+    const mobile = iOS || android || coarse || narrow;
     return {
       mobile,
       iOS,
-      /* iPhone Safari: keep ~1.1; other coarse/narrow can sit a little higher. Desktop stays 2. */
-      scale: mobile ? (iOS ? 1.1 : 1.2) : 2,
+      android,
+      coarse,
+      /* Phones/tablets (incl. Samsung Android): scale 1 to cut canvas memory. Desktop stays 2. */
+      scale: mobile ? 1 : 2,
       mime: "image/jpeg",
       format: "JPEG",
-      quality: mobile ? 0.9 : 0.95,
+      quality: mobile ? 0.88 : 0.95,
     };
   }
 
@@ -6248,10 +6252,14 @@ function bind() {
     });
   }
 
-  function sanitizeCssColorValue(value) {
+  const UNSAFE_CSS_COLOR_RE = /oklch|lab\(|lch\(|color\s*\(|color-mix\s*\(/i;
+  const FALLBACK_INK = "#1c1915";
+  const FALLBACK_PAPER = CREAM_PAPER;
+
+  function sanitizeCssColorValue(value, fallback) {
     if (!value || typeof value !== "string") return value;
-    if (!/color\s*\(/i.test(value)) return value;
-    return value.replace(
+    if (!UNSAFE_CSS_COLOR_RE.test(value)) return value;
+    const converted = value.replace(
       /color\(\s*srgb\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)(?:\s*\/\s*([0-9.]+))?\s*\)/gi,
       (_, r, g, b, a) => {
         const rr = Math.round(parseFloat(r) * 255);
@@ -6261,59 +6269,71 @@ function bind() {
         return `rgb(${rr}, ${gg}, ${bb})`;
       }
     );
+    if (converted !== value && !UNSAFE_CSS_COLOR_RE.test(converted)) return converted;
+    return fallback || FALLBACK_INK;
   }
 
   function sanitizeExportDomColors(root, view) {
     if (!root) return;
     const win = view || window;
     const props = [
-      "color",
-      "backgroundColor",
-      "borderColor",
-      "borderTopColor",
-      "borderRightColor",
-      "borderBottomColor",
-      "borderLeftColor",
-      "outlineColor",
-      "textDecorationColor",
-      "columnRuleColor",
-      "fill",
-      "stroke",
+      ["color", FALLBACK_INK],
+      ["backgroundColor", FALLBACK_PAPER],
+      ["borderColor", FALLBACK_INK],
+      ["borderTopColor", FALLBACK_INK],
+      ["borderRightColor", FALLBACK_INK],
+      ["borderBottomColor", FALLBACK_INK],
+      ["borderLeftColor", FALLBACK_INK],
+      ["outlineColor", FALLBACK_INK],
+      ["textDecorationColor", FALLBACK_INK],
+      ["columnRuleColor", FALLBACK_INK],
+      ["fill", FALLBACK_INK],
+      ["stroke", FALLBACK_INK],
     ];
     const nodes = [root, ...root.querySelectorAll("*")];
     for (const el of nodes) {
       let cs;
       try { cs = win.getComputedStyle(el); } catch { continue; }
-      for (const prop of props) {
+      for (const [prop, fallback] of props) {
         let raw;
         try { raw = cs[prop]; } catch { continue; }
-        if (!raw || !/color\s*\(/i.test(raw)) continue;
-        const safe = sanitizeCssColorValue(raw);
+        if (!raw || !UNSAFE_CSS_COLOR_RE.test(raw)) continue;
+        const safe = sanitizeCssColorValue(raw, fallback);
         if (safe && safe !== raw) {
           try { el.style[prop] = safe; } catch { /* ignore */ }
         }
       }
       try {
         const bi = cs.backgroundImage || "";
-        if (/color\s*\(/i.test(bi) || /color-mix\s*\(/i.test(bi)) el.style.backgroundImage = "none";
+        if (UNSAFE_CSS_COLOR_RE.test(bi)) el.style.backgroundImage = "none";
         const sh = cs.boxShadow || "";
-        if (/color\s*\(/i.test(sh)) el.style.boxShadow = "none";
+        if (UNSAFE_CSS_COLOR_RE.test(sh)) el.style.boxShadow = "none";
+        const ts = cs.textShadow || "";
+        if (UNSAFE_CSS_COLOR_RE.test(ts)) el.style.textShadow = "none";
       } catch { /* ignore */ }
     }
   }
 
   function applyExportCaptureHostStyles(root) {
-    /* Keep opacity:1 so Safari still paints; hide with clip-path so bounds stay
-       near left:0/top:0 (unlike left:-12000 or translate(-100%)). */
+    /* Keep opacity:1 so the engine still paints. iOS: clip-path hide.
+       Android/Samsung: no clip-path (html2canvas/WebView quirk) — cream
+       shield covers the on-screen export while we capture. */
+    const ua = navigator.userAgent || "";
+    const android = /Android/i.test(ua);
     root.style.position = "fixed";
     root.style.left = "0";
     root.style.top = "0";
     root.style.opacity = "1";
     root.style.pointerEvents = "none";
     root.style.zIndex = "2147483646";
-    root.style.clipPath = "inset(50%)";
-    root.style.webkitClipPath = "inset(50%)";
     root.style.transform = "none";
+    if (android) {
+      root.style.clipPath = "none";
+      root.style.webkitClipPath = "none";
+    } else {
+      root.style.clipPath = "inset(50%)";
+      root.style.webkitClipPath = "inset(50%)";
+    }
     root.classList.add("is-export-capturing");
   }
 
@@ -6447,9 +6467,16 @@ function bind() {
         else if (!statusEl || statusEl.textContent === preparing) setExportStatus("");
       }
     } catch (err) {
-      const reason = err && err.message === "pdf-libs" ? "pdf-libs" : "capture";
+      const rawMsg = (err && err.message) ? String(err.message) : "";
+      const known = new Set(["pdf-libs", "vendor-load", "empty-canvas", "empty-dataurl", "no-pages", "color", "capture"]);
+      let reason = "capture";
+      if (rawMsg === "pdf-libs" || rawMsg === "vendor-load") reason = "pdf-libs";
+      else if (known.has(rawMsg)) reason = rawMsg;
+      else if (/oklch|lab\(|lch\(|color\s*\(|color-mix/i.test(rawMsg)) reason = "color";
+      else if (rawMsg) reason = rawMsg;
+      const detail = `${reason}${rawMsg && rawMsg !== reason ? `: ${rawMsg}` : ""}`.slice(0, 80);
       try { console.warn("[exportProposalPdf]", reason, err); } catch { /* ignore */ }
-      setExportStatus(t(state.lang, "exportFailed"));
+      setExportStatus(`${t(state.lang, "exportFailed")} (${detail})`);
     } finally {
       setExportBusy(false);
       for (const btn of actionButtons) btn.textContent = t(state.lang, labelKey);
