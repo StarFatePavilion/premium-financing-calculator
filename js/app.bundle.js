@@ -2061,6 +2061,43 @@ const STRINGS = {
     recOtherLabel: "其他計劃",
     recOtherHint: "查看其餘可選計劃。",
     recsNote: "預期回報為演示數字，並非保證；保證價值以計劃說明書為準。",
+    smartPickerBadge: "智能選計劃",
+    smartPickerTitle: "AI 智能選計劃",
+    smartPickerLead: "答幾條偏好問題，網站會按你嘅目標配對最接近嘅計劃（示範匹配，唔係官方評級）。",
+    smartPickerDisclaimer: "示範匹配，非投資建議／非官方評級；預期數字非保證。結果只供顧問工具參考，並非銀行、保險公司、保監局、10Life 或任何機構背書。",
+    smartPickerStepOf: "第 {current}／{total} 題",
+    smartPickerQPriority: "你最睇重邊方面？",
+    smartPickerOptBrand: "品牌信譽／穩陣感",
+    smartPickerOptGuaranteed: "較高保證路徑",
+    smartPickerOptIllustrated: "較高預期（非保證）回報",
+    smartPickerOptOutlay: "首期現金較低／融資效率",
+    smartPickerQHorizon: "大概想持有幾耐先睇回報？",
+    smartPickerOptHorizonShort: "短啲（約 5–8 年、想早啲見利潤）",
+    smartPickerOptHorizonMedium: "中期（約 7–8 年）",
+    smartPickerOptHorizonLong: "長線（約 10 年或以預期路徑為主）",
+    smartPickerQCurrency: "貨幣偏好？",
+    smartPickerOptCurrencyUsd: "美元（USD）",
+    smartPickerOptCurrencyHkd: "港元（HKD）",
+    smartPickerOptCurrencyAny: "無特別偏好",
+    smartPickerQRisk: "風險取態？",
+    smartPickerOptRiskGuaranteed: "偏重保證／較穩陣",
+    smartPickerOptRiskIllustrated: "可接受預期（非保證）上行空間",
+    smartPickerResultTitle: "較符合你選擇嘅計劃",
+    smartPickerResultLead: "以下係按你啲答案示範配對出嚟；可以套用到計算器，或再選一次。",
+    smartPickerApply: "套用此計劃",
+    smartPickerRetry: "再選一次",
+    smartPickerBack: "上一題",
+    smartReasonBrand: "你揀咗較睇重品牌信譽，呢隻係本站「品牌信譽」方向嘅重點計劃。",
+    smartReasonGuaranteed: "你較睇重保證路徑，呢隻對應本站「保證回報最高」方向。",
+    smartReasonIllustrated: "你較睇重預期回報，呢隻對應本站「預期回報最高」方向（預期數字非保證）。",
+    smartReasonOutlay: "按首期現金同融資效率，呢隻喺你揀嘅條件下較慳首期／槓桿較順。",
+    smartReasonCurrencyUsd: "貨幣偏好係美元，呢隻以 USD 計價。",
+    smartReasonCurrencyHkd: "貨幣偏好係港元，呢隻以 HKD 計價。",
+    smartReasonHorizonShort: "你傾向較短持有，呢隻喺較早年期嘅演示路徑較貼近。",
+    smartReasonHorizonMedium: "你傾向中期持有，呢隻喺約 7–8 年嘅演示表現較均衡。",
+    smartReasonHorizonLong: "你傾向長線，呢隻喺約第 10 年嘅演示路徑較強（預期非保證）。",
+    smartReasonRiskGuaranteed: "你偏重保證取態，配對時加強咗保證路徑相關計劃。",
+    smartReasonRiskIllustrated: "你可接受預期上行，配對時加強咗預期回報路徑（非保證）。",
     exportProfileTitle: "公司背景及產品特點",
     exportProfileCompanyBoc: "中銀集團人壽屬中國銀行集團成員。本計算器以此計劃作為「品牌信譽」的推薦方向。",
     exportProfileCompanyFwd: "富衛人壽保險（百慕達）有限公司屬富衛集團，品牌信譽良好。",
@@ -2397,6 +2434,43 @@ const STRINGS = {
     recOtherLabel: "其他计划",
     recOtherHint: "查看其余可选计划。",
     recsNote: "预期回报为演示数字，并非保证；保证价值以计划说明书为准。",
+    smartPickerBadge: "智能选计划",
+    smartPickerTitle: "AI 智能选计划",
+    smartPickerLead: "答几条偏好问题，网站会按你的目标配对最接近的计划（示范匹配，不是官方评级）。",
+    smartPickerDisclaimer: "示范匹配，非投资建议／非官方评级；预期数字非保证。结果只供顾问工具参考，并非银行、保险公司、保监局、10Life 或任何机构背书。",
+    smartPickerStepOf: "第 {current}／{total} 题",
+    smartPickerQPriority: "你最看重哪方面？",
+    smartPickerOptBrand: "品牌信誉／稳健感",
+    smartPickerOptGuaranteed: "较高保证路径",
+    smartPickerOptIllustrated: "较高预期（非保证）回报",
+    smartPickerOptOutlay: "首期现金较低／融资效率",
+    smartPickerQHorizon: "大概想持有多久才看回报？",
+    smartPickerOptHorizonShort: "短一些（约 5–8 年、想早些见利润）",
+    smartPickerOptHorizonMedium: "中期（约 7–8 年）",
+    smartPickerOptHorizonLong: "长线（约 10 年或以预期路径为主）",
+    smartPickerQCurrency: "货币偏好？",
+    smartPickerOptCurrencyUsd: "美元（USD）",
+    smartPickerOptCurrencyHkd: "港元（HKD）",
+    smartPickerOptCurrencyAny: "无特别偏好",
+    smartPickerQRisk: "风险取态？",
+    smartPickerOptRiskGuaranteed: "偏重保证／较稳健",
+    smartPickerOptRiskIllustrated: "可接受预期（非保证）上行空间",
+    smartPickerResultTitle: "较符合你选择的计划",
+    smartPickerResultLead: "以下是按你的答案示范配对出来；可以套用到计算器，或再选一次。",
+    smartPickerApply: "套用此计划",
+    smartPickerRetry: "再选一次",
+    smartPickerBack: "上一题",
+    smartReasonBrand: "你选了较看重品牌信誉，这只是本站「品牌信誉」方向的重点计划。",
+    smartReasonGuaranteed: "你较看重保证路径，这只对应本站「保证回报最高」方向。",
+    smartReasonIllustrated: "你较看重预期回报，这只对应本站「预期回报最高」方向（预期数字非保证）。",
+    smartReasonOutlay: "按首期现金与融资效率，这只在你选的条件下较省首期／杠杆较顺。",
+    smartReasonCurrencyUsd: "货币偏好是美元，这只以 USD 计价。",
+    smartReasonCurrencyHkd: "货币偏好是港元，这只以 HKD 计价。",
+    smartReasonHorizonShort: "你倾向较短持有，这只在较早年期的演示路径较贴近。",
+    smartReasonHorizonMedium: "你倾向中期持有，这只在约 7–8 年的演示表现较均衡。",
+    smartReasonHorizonLong: "你倾向长线，这只在约第 10 年的演示路径较强（预期非保证）。",
+    smartReasonRiskGuaranteed: "你偏重保证取态，配对时加强了保证路径相关计划。",
+    smartReasonRiskIllustrated: "你可接受预期上行，配对时加强了预期回报路径（非保证）。",
     exportProfileTitle: "公司背景及产品特点",
     exportProfileCompanyBoc: "中银集团人寿属中国银行集团成员。本计算器以此计划作为「品牌信誉」的推荐方向。",
     exportProfileCompanyFwd: "富卫人寿保险（百慕大）有限公司属富卫集团，品牌信誉良好。",
@@ -2733,6 +2807,43 @@ const STRINGS = {
     recOtherLabel: "Other plans",
     recOtherHint: "See the other plans available.",
     recsNote: "Illustrated figures are not guaranteed. Guaranteed values follow the plan’s offering documents.",
+    smartPickerBadge: "Smart match",
+    smartPickerTitle: "AI smart plan match",
+    smartPickerLead: "Answer a few preference questions and we’ll match the closest plan for your goals (a demo match, not an official rating).",
+    smartPickerDisclaimer: "Demo matching only — not investment advice or an official ranking. Illustrated figures are not guaranteed. For adviser tooling only; not an endorsement by any bank, insurer, the IA, 10Life, or other body.",
+    smartPickerStepOf: "Question {current} of {total}",
+    smartPickerQPriority: "What matters most to you?",
+    smartPickerOptBrand: "Brand / trust",
+    smartPickerOptGuaranteed: "Higher guaranteed path",
+    smartPickerOptIllustrated: "Higher illustrated (non-guaranteed) return",
+    smartPickerOptOutlay: "Lower first outlay / efficient financing",
+    smartPickerQHorizon: "Roughly how long do you want to hold before focusing on returns?",
+    smartPickerOptHorizonShort: "Shorter (~5–8 years / earlier profit feel)",
+    smartPickerOptHorizonMedium: "Medium (~7–8 years)",
+    smartPickerOptHorizonLong: "Longer (~10y+ illustrated path)",
+    smartPickerQCurrency: "Currency preference?",
+    smartPickerOptCurrencyUsd: "US dollar (USD)",
+    smartPickerOptCurrencyHkd: "Hong Kong dollar (HKD)",
+    smartPickerOptCurrencyAny: "No preference",
+    smartPickerQRisk: "Risk tone?",
+    smartPickerOptRiskGuaranteed: "Prefer more guaranteed-leaning",
+    smartPickerOptRiskIllustrated: "Accept illustrated (non-guaranteed) upside",
+    smartPickerResultTitle: "Closest match for your choices",
+    smartPickerResultLead: "This is a demo match from your answers. Apply it to the calculator, or start again.",
+    smartPickerApply: "Apply this plan",
+    smartPickerRetry: "Choose again",
+    smartPickerBack: "Previous",
+    smartReasonBrand: "You valued brand/trust; this is the site’s brand-leaning spotlight plan.",
+    smartReasonGuaranteed: "You valued a stronger guaranteed path; this maps to the site’s “highest guaranteed return” direction.",
+    smartReasonIllustrated: "You valued illustrated return; this maps to the site’s “highest illustrated return” direction (figures are not guaranteed).",
+    smartReasonOutlay: "On first outlay and financing efficiency, this plan fits your choices more tightly.",
+    smartReasonCurrencyUsd: "You preferred USD; this plan is USD-denominated.",
+    smartReasonCurrencyHkd: "You preferred HKD; this plan is HKD-denominated.",
+    smartReasonHorizonShort: "You preferred a shorter hold; this plan’s earlier illustrated path fits better.",
+    smartReasonHorizonMedium: "You preferred a medium hold; this plan is more balanced around years 7–8.",
+    smartReasonHorizonLong: "You preferred a longer hold; this plan’s ~year-10 illustrated path is stronger (not guaranteed).",
+    smartReasonRiskGuaranteed: "Your risk tone leans guaranteed; matching weighted guaranteed-path plans more heavily.",
+    smartReasonRiskIllustrated: "You accept illustrated upside; matching weighted illustrated-return paths more heavily (not guaranteed).",
     exportProfileTitle: "Company background and product features",
     exportProfileCompanyBoc: "BOC Group Life is a member of the Bank of China group. This calculator presents this plan as the “brand reputation” recommendation.",
     exportProfileCompanyFwd: "FWD Life Insurance Company (Bermuda) Limited is part of the FWD Group, a well-established brand.",
@@ -3729,7 +3840,231 @@ function exportRateScenariosHtml(plan, inputs, opts) {
     </section>`;
 }
 
+/* ---- js/smart-plan-picker.js ---- */
+/**
+ * Rule-based「AI 智能選計劃」matcher (no remote LLM).
+ * Marker: smart-plan-picker-v1
+ */
+
+const SMART_PICKER_FEATURED_ORDER = [
+  "bocgl-ggg",
+  "fwd-wis3-usd",
+  "fwd-wis3-hkd",
+  "ctf-es",
+];
+
+const SMART_PICKER_STEPS = ["priority", "horizon", "currency", "risk"];
+
+const SMART_PICKER_OPTIONS = {
+  priority: ["brand", "guaranteed", "illustrated", "outlay"],
+  horizon: ["short", "medium", "long"],
+  currency: ["USD", "HKD", "any"],
+  risk: ["guaranteed", "illustrated"],
+};
+
+const TIE_RANK = new Map(
+  SMART_PICKER_FEATURED_ORDER.map((id, i) => [id, SMART_PICKER_FEATURED_ORDER.length - i])
+);
+
+function profitTurnYear(result) {
+  const row = (result.years || []).find((y) => y.profit > 0);
+  return row ? row.year : 11;
+}
+
+function yearMetric(result, year, key) {
+  const row = (result.years || []).find((y) => y.year === year);
+  if (!row) return key === "avr" ? -Infinity : -Infinity;
+  const v = row[key];
+  return v == null || Number.isNaN(v) ? -Infinity : v;
+}
+
+function rankScore(values, id, higherIsBetter = true) {
+  const list = [...values.entries()].sort((a, b) =>
+    higherIsBetter ? b[1] - a[1] : a[1] - b[1]
+  );
+  const idx = list.findIndex(([pid]) => pid === id);
+  if (idx < 0 || !Number.isFinite(list[idx][1])) return 0;
+  const n = Math.max(1, list.length - 1);
+  return ((n - idx) / n) * 20;
+}
+
+/**
+ * @param {{ priority: string, horizon: string, currency: string, risk: string }} answers
+ * @param {object[]} plans
+ * @param {{ fx?: number, targetDownHkd?: number }} [opts]
+ */
+function matchSmartPlan(answers, plans, opts = {}) {
+  const fx = opts.fx != null ? Number(opts.fx) : undefined;
+  const targetDownHkd = opts.targetDownHkd != null ? Number(opts.targetDownHkd) : 300000;
+  const inputs = fx != null ? { fx } : {};
+
+  const aligned = comparePlans(plans, {
+    premiumMode: "align-down",
+    targetDownHkd,
+    yearMode: "auto-later",
+    inputs,
+  });
+  const byId = new Map(aligned.map((row) => [row.planId, row]));
+
+  const defaultResults = new Map();
+  for (const plan of plans) {
+    defaultResults.set(plan.id, calculate(plan, inputs));
+  }
+
+  const downHkd = new Map();
+  const leverage = new Map();
+  const y5Profit = new Map();
+  const y6Profit = new Map();
+  const y8Avr = new Map();
+  const y10Avr = new Map();
+  const y10Profit = new Map();
+  const turnYear = new Map();
+  const featuredYear = new Map();
+
+  for (const plan of plans) {
+    const def = defaultResults.get(plan.id);
+    const al = byId.get(plan.id);
+    downHkd.set(plan.id, def.downPaymentHkd);
+    leverage.set(
+      plan.id,
+      def.downPayment > 0 ? def.loan / def.downPayment : 0
+    );
+    y5Profit.set(plan.id, yearMetric(al.result, 5, "profit"));
+    y6Profit.set(plan.id, yearMetric(al.result, 6, "profit"));
+    y8Avr.set(plan.id, yearMetric(al.result, 8, "avr"));
+    y10Avr.set(plan.id, yearMetric(al.result, 10, "avr"));
+    y10Profit.set(plan.id, yearMetric(al.result, 10, "profit"));
+    turnYear.set(plan.id, profitTurnYear(al.result));
+    featuredYear.set(plan.id, al.year);
+  }
+
+  const hasHkdAlt = plans.some((p) => p.currency === "HKD");
+  const scored = plans.map((plan) => {
+    let score = 0;
+    const reasonKeys = [];
+    const id = plan.id;
+
+    // Currency preference
+    if (answers.currency === "USD") {
+      if (plan.currency === "USD") {
+        score += 22;
+        reasonKeys.push("smartReasonCurrencyUsd");
+      } else {
+        score -= 28;
+      }
+    } else if (answers.currency === "HKD") {
+      if (plan.currency === "HKD") {
+        score += 32;
+        reasonKeys.push("smartReasonCurrencyHkd");
+      } else if (hasHkdAlt) {
+        score -= 48;
+      } else {
+        score -= 12;
+      }
+    }
+
+    // What matters most
+    if (answers.priority === "brand") {
+      if (id === "bocgl-ggg") {
+        score += 58;
+        reasonKeys.push("smartReasonBrand");
+      } else if (String(plan.insurer?.zhHant || "").includes("中銀")) {
+        score += 18;
+      }
+    } else if (answers.priority === "guaranteed") {
+      if (id === "fwd-wis3-usd" || id === "fwd-wis3-hkd") {
+        score += 56;
+        reasonKeys.push("smartReasonGuaranteed");
+      } else if (String(plan.planCode || "").startsWith("WIS")) {
+        score += 20;
+      }
+      // Early path strength as a soft guaranteed-leaning signal
+      score += rankScore(y5Profit, id, true) * 0.35;
+    } else if (answers.priority === "illustrated") {
+      if (id === "ctf-es") {
+        score += 54;
+        reasonKeys.push("smartReasonIllustrated");
+      }
+      score += rankScore(y10Avr, id, true) * 0.85;
+      score += rankScore(y10Profit, id, true) * 0.35;
+    } else if (answers.priority === "outlay") {
+      score += rankScore(downHkd, id, false) * 1.15;
+      score += rankScore(leverage, id, true) * 0.55;
+      reasonKeys.push("smartReasonOutlay");
+    }
+
+    // Hold horizon
+    if (answers.horizon === "short") {
+      const turn = turnYear.get(id) ?? 11;
+      score += Math.max(0, 12 - turn * 1.4);
+      score += rankScore(y5Profit, id, true) * 0.55;
+      score += rankScore(y6Profit, id, true) * 0.45;
+      if ((featuredYear.get(id) || 99) <= 6) score += 6;
+      reasonKeys.push("smartReasonHorizonShort");
+    } else if (answers.horizon === "medium") {
+      score += rankScore(y8Avr, id, true) * 0.8;
+      const fy = featuredYear.get(id) || 8;
+      if (fy >= 6 && fy <= 8) score += 8;
+      reasonKeys.push("smartReasonHorizonMedium");
+    } else if (answers.horizon === "long") {
+      score += rankScore(y10Avr, id, true) * 0.95;
+      score += rankScore(y10Profit, id, true) * 0.45;
+      reasonKeys.push("smartReasonHorizonLong");
+    }
+
+    // Risk tone
+    if (answers.risk === "guaranteed") {
+      if (id === "fwd-wis3-usd" || id === "fwd-wis3-hkd") score += 24;
+      else if (id === "bocgl-ggg") score += 8;
+      reasonKeys.push("smartReasonRiskGuaranteed");
+    } else if (answers.risk === "illustrated") {
+      if (id === "ctf-es") score += 22;
+      score += rankScore(y10Avr, id, true) * 0.35;
+      reasonKeys.push("smartReasonRiskIllustrated");
+    }
+
+    // Soft featured preference always available for ties
+    score += (TIE_RANK.get(id) || 0) * 0.15;
+
+    // Deduplicate reason keys while preserving order; keep top 2 later
+    const uniq = [];
+    for (const k of reasonKeys) {
+      if (!uniq.includes(k)) uniq.push(k);
+    }
+
+    return {
+      planId: id,
+      plan,
+      score,
+      reasonKeys: uniq.slice(0, 2),
+      metrics: {
+        downPaymentHkd: downHkd.get(id),
+        turnYear: turnYear.get(id),
+        featuredYear: featuredYear.get(id),
+        y10Avr: y10Avr.get(id),
+      },
+    };
+  });
+
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const ta = TIE_RANK.get(a.planId) || 0;
+    const tb = TIE_RANK.get(b.planId) || 0;
+    if (tb !== ta) return tb - ta;
+    return String(a.planId).localeCompare(String(b.planId));
+  });
+
+  const best = scored[0];
+  return {
+    best,
+    ranked: scored,
+    answers: { ...answers },
+  };
+}
+
+
 /* ---- js/app.js ---- */
+
 
 
 
@@ -3789,6 +4124,11 @@ const state = {
   compareYearMode: "auto-later",
   compareFixedYear: 8,
   frMetric: "overall",
+  smartPicker: {
+    step: 0,
+    answers: { priority: null, horizon: null, currency: null, risk: null },
+    match: null,
+  },
   advisor: { name: "", company: "", phone: "" },
 };
 
@@ -4408,6 +4748,184 @@ function selectPlan(plan) {
   applyPlanDefaults(plan);
   syncInputs();
   render();
+}
+
+
+/* ---------- smart-plan-picker-v1 ---------- */
+
+function resetSmartPicker() {
+  state.smartPicker = {
+    step: 0,
+    answers: { priority: null, horizon: null, currency: null, risk: null },
+    match: null,
+  };
+}
+
+function smartStepKey(step = state.smartPicker.step) {
+  return SMART_PICKER_STEPS[step] || null;
+}
+
+function smartOptionLabelKey(stepKey, value) {
+  const map = {
+    priority: {
+      brand: "smartPickerOptBrand",
+      guaranteed: "smartPickerOptGuaranteed",
+      illustrated: "smartPickerOptIllustrated",
+      outlay: "smartPickerOptOutlay",
+    },
+    horizon: {
+      short: "smartPickerOptHorizonShort",
+      medium: "smartPickerOptHorizonMedium",
+      long: "smartPickerOptHorizonLong",
+    },
+    currency: {
+      USD: "smartPickerOptCurrencyUsd",
+      HKD: "smartPickerOptCurrencyHkd",
+      any: "smartPickerOptCurrencyAny",
+    },
+    risk: {
+      guaranteed: "smartPickerOptRiskGuaranteed",
+      illustrated: "smartPickerOptRiskIllustrated",
+    },
+  };
+  return map[stepKey]?.[value] || value;
+}
+
+function smartQuestionKey(stepKey) {
+  return {
+    priority: "smartPickerQPriority",
+    horizon: "smartPickerQHorizon",
+    currency: "smartPickerQCurrency",
+    risk: "smartPickerQRisk",
+  }[stepKey];
+}
+
+function runSmartMatch() {
+  const a = state.smartPicker.answers;
+  if (!a.priority || !a.horizon || !a.currency || !a.risk) return null;
+  const result = matchSmartPlan(
+    {
+      priority: a.priority,
+      horizon: a.horizon,
+      currency: a.currency,
+      risk: a.risk,
+    },
+    PLANS,
+    { fx: state.fx, targetDownHkd: state.targetDownHkd }
+  );
+  state.smartPicker.match = result;
+  return result;
+}
+
+function renderSmartPicker() {
+  const host = document.getElementById("smart-picker");
+  if (!host) return;
+  const stepEl = document.getElementById("smart-picker-step");
+  const resultEl = document.getElementById("smart-picker-result");
+  const progressEl = document.getElementById("smart-picker-progress");
+  if (!stepEl || !resultEl || !progressEl) return;
+
+  const total = SMART_PICKER_STEPS.length;
+  const showingResult = !!state.smartPicker.match && state.smartPicker.step >= total;
+
+  progressEl.innerHTML = "";
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement("span");
+    if (showingResult || i < state.smartPicker.step) dot.classList.add("is-done");
+    else if (i === state.smartPicker.step) dot.classList.add("is-current");
+    progressEl.appendChild(dot);
+  }
+  progressEl.hidden = false;
+
+  if (showingResult) {
+    stepEl.hidden = true;
+    stepEl.innerHTML = "";
+    resultEl.hidden = false;
+    const best = state.smartPicker.match.best;
+    const plan = best?.plan || planById(best?.planId);
+    const reasons = (best?.reasonKeys || [])
+      .slice(0, 2)
+      .map((k) => t(state.lang, k))
+      .filter(Boolean);
+    resultEl.innerHTML = "";
+    const kicker = document.createElement("p");
+    kicker.className = "smart-picker-result-kicker";
+    kicker.textContent = t(state.lang, "smartPickerResultTitle");
+    const lead = document.createElement("p");
+    lead.className = "smart-picker-result-lead";
+    lead.textContent = t(state.lang, "smartPickerResultLead");
+    const insurer = document.createElement("p");
+    insurer.className = "smart-picker-result-insurer";
+    insurer.textContent = insurerName(plan);
+    const name = document.createElement("p");
+    name.className = "smart-picker-result-name";
+    name.textContent = `${officialName(plan)} · ${plan.currency}`;
+    const ul = document.createElement("ul");
+    ul.className = "smart-picker-reasons";
+    for (const r of reasons) {
+      const li = document.createElement("li");
+      li.textContent = r;
+      ul.appendChild(li);
+    }
+    const actions = document.createElement("div");
+    actions.className = "smart-picker-result-actions";
+    const applyBtn = document.createElement("button");
+    applyBtn.type = "button";
+    applyBtn.className = "btn-primary";
+    applyBtn.dataset.smartAction = "apply";
+    applyBtn.textContent = t(state.lang, "smartPickerApply");
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "btn-ghost";
+    retryBtn.dataset.smartAction = "retry";
+    retryBtn.textContent = t(state.lang, "smartPickerRetry");
+    actions.append(applyBtn, retryBtn);
+    resultEl.append(kicker, lead, insurer, name, ul, actions);
+    return;
+  }
+
+  resultEl.hidden = true;
+  resultEl.innerHTML = "";
+  stepEl.hidden = false;
+  const stepKey = smartStepKey(state.smartPicker.step);
+  const options = SMART_PICKER_OPTIONS[stepKey] || [];
+  const selected = state.smartPicker.answers[stepKey];
+
+  stepEl.innerHTML = "";
+  const stepLabel = document.createElement("p");
+  stepLabel.className = "smart-picker-step-label";
+  stepLabel.textContent = t(state.lang, "smartPickerStepOf", {
+    current: String(state.smartPicker.step + 1),
+    total: String(total),
+  });
+  const q = document.createElement("p");
+  q.className = "smart-picker-question";
+  q.textContent = t(state.lang, smartQuestionKey(stepKey));
+  const grid = document.createElement("div");
+  grid.className = "smart-picker-options";
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", q.textContent);
+  for (const value of options) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "smart-picker-option" + (selected === value ? " is-selected" : "");
+    btn.dataset.smartStep = stepKey;
+    btn.dataset.smartValue = value;
+    btn.setAttribute("aria-pressed", selected === value ? "true" : "false");
+    btn.textContent = t(state.lang, smartOptionLabelKey(stepKey, value));
+    grid.appendChild(btn);
+  }
+  const nav = document.createElement("div");
+  nav.className = "smart-picker-nav";
+  if (state.smartPicker.step > 0) {
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "btn-ghost";
+    back.dataset.smartAction = "back";
+    back.textContent = t(state.lang, "smartPickerBack");
+    nav.appendChild(back);
+  }
+  stepEl.append(stepLabel, q, grid, nav);
 }
 
 function renderPlanRecs() {
@@ -5469,6 +5987,7 @@ function render() {
   });
   renderPlanPicker();
   renderPlanRecs();
+  renderSmartPicker();
   renderHeading();
   syncInputs();
 
@@ -5524,6 +6043,57 @@ function bind() {
       render();
     });
   });
+
+  const smartPicker = document.getElementById("smart-picker");
+  if (smartPicker) {
+    smartPicker.addEventListener("click", (e) => {
+      const actionBtn = e.target.closest("[data-smart-action]");
+      if (actionBtn && smartPicker.contains(actionBtn)) {
+        const action = actionBtn.dataset.smartAction;
+        if (action === "back") {
+          state.smartPicker.match = null;
+          state.smartPicker.step = Math.max(0, state.smartPicker.step - 1);
+          renderSmartPicker();
+          return;
+        }
+        if (action === "retry") {
+          resetSmartPicker();
+          renderSmartPicker();
+          smartPicker.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        if (action === "apply") {
+          const plan = state.smartPicker.match?.best?.plan
+            || planById(state.smartPicker.match?.best?.planId);
+          if (plan) {
+            if (plan.id !== state.planId) selectPlan(plan);
+            else {
+              closePlanPicker();
+              render();
+            }
+            const target = document.getElementById("hero") || document.getElementById("plan-heading");
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          return;
+        }
+      }
+      const opt = e.target.closest(".smart-picker-option[data-smart-step]");
+      if (!opt || !smartPicker.contains(opt)) return;
+      const stepKey = opt.dataset.smartStep;
+      const value = opt.dataset.smartValue;
+      if (!stepKey || value == null) return;
+      state.smartPicker.answers[stepKey] = value;
+      state.smartPicker.match = null;
+      if (state.smartPicker.step < SMART_PICKER_STEPS.length - 1) {
+        state.smartPicker.step += 1;
+        renderSmartPicker();
+      } else {
+        runSmartMatch();
+        state.smartPicker.step = SMART_PICKER_STEPS.length;
+        renderSmartPicker();
+      }
+    });
+  }
 
   const recs = document.getElementById("plan-recs");
   if (recs) {
@@ -5817,7 +6387,7 @@ function bind() {
     else if (printMq.addListener) printMq.addListener(onPrintMq);
   }
 
-  const PDF_ASSET_V = "20261208f";
+  const PDF_ASSET_V = "20261208g";
   const PDF_VENDOR_HTML2CANVAS = `js/vendor/html2canvas.min.js?v=${PDF_ASSET_V}`;
   const PDF_VENDOR_JSPDF = `js/vendor/jspdf.umd.min.js?v=${PDF_ASSET_V}`;
   const CREAM_PAPER = "#f4efe6";

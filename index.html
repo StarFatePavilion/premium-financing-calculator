@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+HK:wght@500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261208f">
+  <link rel="stylesheet" href="css/styles.css?v=20261208g">
   <!-- ios-safe-export-v5-cachebust -->
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -89,6 +89,19 @@
           </button>
         </div>
         <p class="fineprint plan-recs-note" data-i18n="recsNote">預期回報為演示數字，並非保證；保證價值以計劃說明書為準。</p>
+      </section>
+
+      <!-- smart-plan-picker-v1 -->
+      <section class="smart-picker" id="smart-picker" aria-labelledby="smart-picker-title">
+        <div class="smart-picker-head">
+          <p class="smart-picker-badge" data-i18n="smartPickerBadge">智能選計劃</p>
+          <h2 class="section-title" id="smart-picker-title" data-i18n="smartPickerTitle">AI 智能選計劃</h2>
+          <p class="section-lead" data-i18n="smartPickerLead">答幾條偏好問題，網站會按你嘅目標配對最接近嘅計劃（示範匹配，唔係官方評級）。</p>
+        </div>
+        <div class="smart-picker-progress" id="smart-picker-progress" aria-hidden="true"></div>
+        <div id="smart-picker-step" class="smart-picker-step"></div>
+        <div id="smart-picker-result" class="smart-picker-result" hidden></div>
+        <p class="fineprint smart-picker-note" data-i18n="smartPickerDisclaimer">示範匹配，非投資建議／非官方評級；預期數字非保證。結果只供顧問工具參考，並非銀行、保險公司、保監局、10Life 或任何機構背書。</p>
       </section>
 
       <div class="top-grid">
@@ -509,6 +522,6 @@
     </div>
   </div>
 
-  <script src="js/app.bundle.js?v=20261208f" defer></script>
+  <script src="js/app.bundle.js?v=20261208g" defer></script>
 </body>
 </html>
