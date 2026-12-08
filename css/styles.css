@@ -132,7 +132,7 @@ button { cursor: pointer; }
   font-size: 0.95rem;
   letter-spacing: 0.14em;
   line-height: 1;
-  border-bottom: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  border-bottom: 1px solid rgba(138, 115, 72, 0.7);
   flex: none;
 }
 
@@ -224,9 +224,9 @@ button { cursor: pointer; }
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--gold) 55%, transparent) 18%,
-    color-mix(in srgb, var(--green) 35%, var(--gold)) 50%,
-    color-mix(in srgb, var(--gold) 55%, transparent) 82%,
+    rgba(138, 115, 72, 0.55) 18%,
+    rgb(100, 101, 67) 50%,
+    rgba(138, 115, 72, 0.55) 82%,
     transparent 100%
   );
   opacity: 0.85;
@@ -527,7 +527,7 @@ h1, h2, h3, .serif {
 .stepper {
   display: flex;
   flex-direction: column;
-  border-left: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-left: 1px solid rgba(221, 213, 198, 0.7);
 }
 .stepper button {
   border: 0;
@@ -543,7 +543,7 @@ h1, h2, h3, .serif {
   line-height: 1;
 }
 .stepper button:hover { background: transparent; color: var(--green-text); }
-.stepper button + button { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.stepper button + button { border-top: 1px solid rgba(221, 213, 198, 0.7); }
 
 .linkish {
   appearance: none;
@@ -1971,7 +1971,7 @@ details.fr-strip-disclosure > .fr-compare-strip {
     margin: 0;
     padding: 7px 8px 7px 6px;
     border: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    border-bottom: 1px solid rgba(221, 213, 198, 0.85);
     border-radius: 0;
     background: transparent;
     outline: none;
@@ -2075,7 +2075,7 @@ details.fr-strip-disclosure > .fr-compare-strip {
     color: var(--loss);
   }
   #compare #cmp-table tr.is-current {
-    background: color-mix(in srgb, var(--green-soft) 55%, transparent);
+    background: rgba(230, 239, 233, 0.55);
     box-shadow: inset 3px 0 0 var(--green);
   }
   #compare #cmp-table tr.is-current .cmp-plan-name {
@@ -2114,7 +2114,7 @@ details.fr-strip-disclosure > .fr-compare-strip {
     margin: 0;
     padding: 10px 14px 10px 8px;
     border: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    border-bottom: 1px solid rgba(221, 213, 198, 0.85);
     background: transparent;
     outline: none;
   }
@@ -2247,7 +2247,7 @@ details.fr-strip-disclosure > .fr-compare-strip {
     color: var(--loss);
   }
   #compare #cmp-table tr.is-current {
-    background: color-mix(in srgb, var(--green-soft) 55%, transparent);
+    background: rgba(230, 239, 233, 0.55);
     box-shadow: inset 3px 0 0 var(--green);
   }
   #compare #cmp-table tr.is-current .cmp-plan-name {
@@ -2298,7 +2298,7 @@ details.fr-strip-disclosure > .fr-compare-strip {
     margin: 0;
     padding: 5px 8px 5px 7px;
     border: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    border-bottom: 1px solid rgba(221, 213, 198, 0.85);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
@@ -2388,7 +2388,7 @@ details.fr-strip-disclosure > .fr-compare-strip {
   }
   #fulfillment .fr-in-calculator th,
   #fulfillment .fr-in-calculator td {
-    border-bottom-color: color-mix(in srgb, var(--line) 85%, transparent);
+    border-bottom-color: rgba(221, 213, 198, 0.85);
   }
   #fulfillment .fr-in-calculator .fr-insurer-name {
     color: var(--green-deep);
@@ -2404,7 +2404,7 @@ details.fr-strip-disclosure > .fr-compare-strip {
     vertical-align: middle;
   }
   #fulfillment .fr-selected-insurer {
-    background: color-mix(in srgb, var(--green-soft) 55%, transparent);
+    background: rgba(230, 239, 233, 0.55);
     box-shadow: inset 3px 0 0 var(--green-deep);
   }
   #fulfillment .scroll-hint {
@@ -2423,8 +2423,10 @@ details.fr-strip-disclosure > .fr-compare-strip {
 
 
 /* Cream stationery for client-side PDF export.
-   Keep the root on-screen but invisible (opacity:0). A huge negative left
-   makes html2canvas read getBoundingClientRect ≈ -12000 on iOS Safari and fail.
+   Keep opacity:1 so Safari/html2canvas still paint the subtree. Hide with
+   clip-path (geometry stays at left:0/top:0 — avoids negative bounds that
+   broke capture with left:-12000). Do not use opacity:0 or z-index:-1.
+   Marker: ios-safe-export-v4-color.
    Styles live on .proposal-export itself so the PDF never depends on
    @media print or on Android print colour inversion. */
 .proposal-export {
@@ -2438,9 +2440,18 @@ details.fr-strip-disclosure > .fr-compare-strip {
   color: var(--ink);
   color-scheme: only light;
   font-family: var(--sans);
-  z-index: -1;
+  z-index: 2147483646;
   pointer-events: none;
-  opacity: 0;
+  opacity: 1;
+  clip-path: inset(50%);
+  -webkit-clip-path: inset(50%);
+}
+.proposal-export-capture-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #f4efe6;
+  pointer-events: none;
 }
 .proposal-export-sheet,
 .proposal-export-page {
