@@ -1953,6 +1953,7 @@ const STRINGS = {
     disclaimerBody:
       "以上數字按顧問提供的演示退保價值及本頁所示融資假設計算，僅供說明，並非保證收益，亦不是任何保險公司或銀行的官方要約或銷售文件。實際退保價值、融資息率、貸款成數、批核資格與匯率均可變動，並可能令結果較演示更差，包括錄得虧損。平均每年回報為以首期計的簡單平均，並非複合年增長率。本工具不構成財務、投資、法律或稅務意見。投保及融資前，請細閱計劃說明書、演示文件與銀行貸款條款，並按個人情況考慮是否適合。",
     exportProposal: "匯出提案",
+    exportProposalMasked: "匯出提案（隱藏版）",
     printDocTitle: "保費融資參考提案",
     printPrepared: "擬備",
     printDate: "日期",
@@ -2283,6 +2284,7 @@ const STRINGS = {
     disclaimerBody:
       "以上数字按顾问提供的演示退保价值及本页所示融资假设计算，仅供说明，并非保证收益，也不是任何保险公司或银行的官方要约或销售文件。实际退保价值、融资利率、贷款成数、批核资格与汇率均可变动，并可能令结果较演示更差，包括录得亏损。平均每年回报为以首期计的简单平均，并非复合年增长率。本工具不构成财务、投资、法律或税务意见。投保及融资前，请细阅计划说明书、演示文件与银行贷款条款，并按个人情况考虑是否适合。",
     exportProposal: "导出提案",
+    exportProposalMasked: "导出提案（隐藏版）",
     printDocTitle: "保费融资参考提案",
     printPrepared: "拟备",
     printDate: "日期",
@@ -2613,6 +2615,7 @@ const STRINGS = {
     disclaimerBody:
       "Figures are calculated from the advisor’s illustrated surrender values and the financing assumptions shown on this page. They are for illustration only, are not guaranteed, and are not an official offer or sales document of any insurer or bank. Actual surrender values, financing rates, loan-to-value, eligibility and exchange rates can change, and results may be worse than illustrated, including a loss. Average annual return is a simple average of total return on the initial outlay, not a compound annual growth rate. This tool is not financial, investment, legal or tax advice. Before applying, read the product brochure, illustration and the bank’s loan terms, and consider whether the arrangement suits your circumstances.",
     exportProposal: "Export proposal",
+    exportProposalMasked: "Export proposal (masked)",
     printDocTitle: "Premium financing illustration",
     printPrepared: "Prepared by",
     printDate: "Date",
@@ -3189,6 +3192,328 @@ function exportPlanProfileHtml(plan, result, lang) {
     </section>`;
 }
 
+/* ---- js/export-name-mask.js ---- */
+/**
+ * Mask insurer / product names for「匯出提案（隱藏版）」PDF only.
+ * Live UI keeps full official names; this module is export-path only.
+ */
+
+function langKey(lang) {
+  return lang === "zh-Hans" ? "zhHans" : lang === "en" ? "en" : "zhHant";
+}
+
+/** Stable insurer key → masked display per language. */
+const INSURER_MASK_BY_EN = {
+  "BOC Group Life": {
+    zhHant: "中銀X壽",
+    zhHans: "中银X寿",
+    en: "BOC X Life",
+  },
+  FWD: {
+    zhHant: "富X保險",
+    zhHans: "富X保险",
+    en: "F X Insurance",
+  },
+  "CTF Life": {
+    zhHant: "周大福X壽",
+    zhHans: "周大福X寿",
+    en: "CTF X Life",
+  },
+  "Hong Kong Life": {
+    zhHant: "香港X壽",
+    zhHans: "香港X寿",
+    en: "HK X Life",
+  },
+  "Sun Life": {
+    zhHant: "永X金融",
+    zhHans: "永X金融",
+    en: "Sun X Life",
+  },
+};
+
+/**
+ * Product masks keyed by plan id (and shared aliases).
+ * Short forms listed under `also` are replaced in long profile blurbs.
+ */
+const PRODUCT_MASK_BY_ID = {
+  "bocgl-ggg": {
+    zhHant: "X火相傳",
+    zhHans: "X火相传",
+    en: "X Glow Global Plan",
+    also: [
+      ["薪火傳承環球終身保險計劃", "X火相傳"],
+      ["薪火传承环球终身保险计划", "X火相传"],
+      ["「薪火傳承終身壽險計劃」", "「X火相傳」"],
+      ["「薪火传承终身寿险计划」", "「X火相传」"],
+      ["薪火傳承終身壽險計劃", "X火相傳"],
+      ["薪火传承终身寿险计划", "X火相传"],
+      ["Glamorous Glow Global Whole Life Insurance Plan", "X Glow Global Plan"],
+    ],
+  },
+  "fwd-wis3-usd": {
+    zhHant: "智X匯聚",
+    zhHans: "智X汇聚",
+    en: "W X Supreme III",
+    also: [
+      ["智盈匯聚(優越版) III壽險計劃", "智X匯聚"],
+      ["智盈汇聚(优越版) III寿险计划", "智X汇聚"],
+      ["智盈匯聚（優越版）III壽險計劃", "智X匯聚"],
+      ["智盈汇聚（优越版）III寿险计划", "智X汇聚"],
+      ["智盈匯聚（優越版）", "智X匯聚"],
+      ["智盈汇聚（优越版）", "智X汇聚"],
+      ["智盈匯聚(優越版)", "智X匯聚"],
+      ["智盈汇聚(优越版)", "智X汇聚"],
+      ["Wealth ICON Supreme III Insurance Plan", "W X Supreme III"],
+      ["Wealth ICON Supreme III", "W X Supreme III"],
+    ],
+  },
+  "fwd-wis3-hkd": null, // alias → wis3-usd
+  "fwd-wih-usd": {
+    zhHant: "智X超凡",
+    zhHans: "智X超凡",
+    en: "W X Horizon",
+    also: [
+      ["智盈 ‧ 超凡保險計劃", "智X超凡"],
+      ["智盈 ‧ 超凡保险计划", "智X超凡"],
+      ["智盈‧超凡保險計劃", "智X超凡"],
+      ["智盈‧超凡保险计划", "智X超凡"],
+      ["Wealth ICON Horizon Insurance Plan", "W X Horizon"],
+      ["Wealth ICON Horizon", "W X Horizon"],
+    ],
+  },
+  "fwd-wih-hkd": null,
+  "ctf-es": {
+    zhHant: "「榮X世代」",
+    zhHans: "「荣X世代」",
+    en: "E X Shine",
+    also: [
+      ["「榮耀世代」儲蓄保險計劃", "「榮X世代」"],
+      ["「荣耀世代」储蓄保险计划", "「荣X世代」"],
+      ["「榮耀世代」", "「榮X世代」"],
+      ["「荣耀世代」", "「荣X世代」"],
+      ["榮耀世代", "榮X世代"],
+      ["荣耀世代", "荣X世代"],
+      ["Ever Shine Savings Insurance Plan", "E X Shine"],
+      ["Ever Shine", "E X Shine"],
+    ],
+  },
+  "ctf-pt": {
+    zhHant: "「閃X傳承」",
+    zhHans: "「闪X传承」",
+    en: "P X Treasure",
+    also: [
+      ["「閃耀傳承」儲蓄保險計劃", "「閃X傳承」"],
+      ["「闪耀传承」储蓄保险计划", "「闪X传承」"],
+      ["「閃耀傳承」", "「閃X傳承」"],
+      ["「闪耀传承」", "「闪X传承」"],
+      ["閃耀傳承", "閃X傳承"],
+      ["闪耀传承", "闪X传承"],
+      ["Prime Treasure Savings Insurance Plan", "P X Treasure"],
+      ["Prime Treasure", "P X Treasure"],
+    ],
+  },
+  "hkl-wp-usd": {
+    zhHant: "「御X」",
+    zhHans: "「御X」",
+    en: "W X Prestige",
+    also: [
+      ["「御富」儲蓄保險計劃", "「御X」"],
+      ["「御富」储蓄保险计划", "「御X」"],
+      ["「御富」", "「御X」"],
+      ["Wealth Prestige Savings Insurance Plan", "W X Prestige"],
+      ["Wealth Prestige", "W X Prestige"],
+    ],
+  },
+  "hkl-wp-hkd": null,
+  "sunlife-rf": {
+    zhHant: "永X傳承",
+    zhHans: "永X传承",
+    en: "R X Fortune",
+    also: [
+      ["永譽傳承儲蓄計劃", "永X傳承"],
+      ["永誉传承储蓄计划", "永X传承"],
+      ["RoyalFortune Savings Insurance Plan", "R X Fortune"],
+      ["RoyalFortune", "R X Fortune"],
+    ],
+  },
+};
+
+PRODUCT_MASK_BY_ID["fwd-wis3-hkd"] = PRODUCT_MASK_BY_ID["fwd-wis3-usd"];
+PRODUCT_MASK_BY_ID["fwd-wih-hkd"] = PRODUCT_MASK_BY_ID["fwd-wih-usd"];
+PRODUCT_MASK_BY_ID["hkl-wp-hkd"] = PRODUCT_MASK_BY_ID["hkl-wp-usd"];
+
+/** Extra insurer / brand phrases that appear in export profile copy. */
+const EXTRA_INSURER_PHRASES = [
+  ["中銀集團人壽", "中銀X壽"],
+  ["中银集团人寿", "中银X寿"],
+  ["中銀人壽", "中銀X壽"],
+  ["中银人寿", "中银X寿"],
+  ["BOC Group Life", "BOC X Life"],
+  ["BOC Life", "BOC X Life"],
+  ["富衛人壽保險（百慕達）有限公司", "富X保險"],
+  ["富卫人寿保险（百慕大）有限公司", "富X保险"],
+  ["FWD Life Insurance Company (Bermuda) Limited", "F X Insurance"],
+  ["富衛香港", "富X保險"],
+  ["富卫香港", "富X保险"],
+  ["富衛集團", "富X集團"],
+  ["富卫集团", "富X集团"],
+  ["FWD Group", "F X Group"],
+  ["富衛", "富X保險"],
+  ["富卫", "富X保险"],
+  ["FWD", "F X Insurance"],
+  ["周大福人壽", "周大福X壽"],
+  ["周大福人寿", "周大福X寿"],
+  ["CTF Life", "CTF X Life"],
+  ["香港人壽", "香港X壽"],
+  ["香港人寿", "香港X寿"],
+  ["Hong Kong Life", "HK X Life"],
+  ["香港永明金融", "永X金融"],
+  ["永明金融集團", "永X金融集團"],
+  ["永明金融", "永X金融"],
+  ["永明", "永X"],
+  ["Sun Life Hong Kong", "Sun X Life"],
+  ["Sun Life group", "Sun X group"],
+  ["Sun Life brand", "Sun X brand"],
+  ["Sun Life", "Sun X Life"],
+];
+
+function maskMiddleChar(str) {
+  const s = String(str || "").trim();
+  if (!s) return s;
+  if (s.length <= 1) return "X";
+  if (s.length === 2) return `${s[0]}X`;
+  const mid = Math.floor(s.length / 2);
+  return `${s.slice(0, mid)}X${s.slice(mid + 1)}`;
+}
+
+function maskEnglishProduct(name) {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "X";
+  if (parts.length === 1) return `${parts[0][0] || "X"} X`;
+  // Replace a distinctive early word (index 1 when available) with X.
+  const idx = parts.length >= 2 ? 1 : 0;
+  const out = parts.slice();
+  out[idx] = "X";
+  return out.join(" ");
+}
+
+function maskInsurerName(plan, lang = "zh-Hant") {
+  const key = plan?.insurer?.en;
+  const mapped = key && INSURER_MASK_BY_EN[key];
+  if (mapped) return mapped[langKey(lang)] || mapped.zhHant;
+  const full = plan?.insurer?.[langKey(lang)] || plan?.insurer?.zhHant || plan?.insurer?.en || "";
+  if (!full) return "";
+  if (lang === "en") {
+    const parts = full.split(/\s+/);
+    if (parts.length >= 2) {
+      const out = parts.slice();
+      out[Math.min(1, out.length - 1)] = "X";
+      return out.join(" ");
+    }
+    return `${full[0] || "X"} X`;
+  }
+  return maskMiddleChar(full);
+}
+
+function maskProductName(plan, lang = "zh-Hant") {
+  const entry = PRODUCT_MASK_BY_ID[plan?.id];
+  if (entry) return entry[langKey(lang)] || entry.zhHant;
+  const names = plan?.productName;
+  if (!names) return plan?.planCode || "";
+  if (lang === "en") return maskEnglishProduct(names.en || names.zhHant || plan.planCode);
+  return maskMiddleChar(names.zhHant || names.en || plan.planCode);
+}
+
+function planFullMasked(plan, lang = "zh-Hant") {
+  const insurer = maskInsurerName(plan, lang);
+  const product = maskProductName(plan, lang);
+  if (lang === "en") {
+    return `${insurer} · ${product} (${plan.planCode} · ${plan.currency})`;
+  }
+  return `${insurer} · ${product}（${plan.planCode} · ${plan.currency}）`;
+}
+
+function productEntryForPlan(plan) {
+  return PRODUCT_MASK_BY_ID[plan?.id] || null;
+}
+
+/**
+ * Build longest-first replacement pairs covering every known insurer/product
+ * string that may appear in the export DOM (headings + profile blurbs).
+ */
+function buildRedactionPairs(plans = []) {
+  const map = new Map();
+  const add = (from, to) => {
+    if (!from || !to || from === to) return;
+    if (!map.has(from)) map.set(from, to);
+  };
+
+  for (const [from, to] of EXTRA_INSURER_PHRASES) add(from, to);
+
+  for (const plan of plans) {
+    const insurerMask = maskInsurerName(plan, "zh-Hant");
+    const insurerMaskHans = maskInsurerName(plan, "zh-Hans");
+    const insurerMaskEn = maskInsurerName(plan, "en");
+    if (plan?.insurer?.zhHant) add(plan.insurer.zhHant, insurerMask);
+    if (plan?.insurer?.zhHans) add(plan.insurer.zhHans, insurerMaskHans);
+    if (plan?.insurer?.en) add(plan.insurer.en, insurerMaskEn);
+
+    const entry = productEntryForPlan(plan);
+    if (entry?.also) {
+      for (const [from, to] of entry.also) add(from, to);
+    }
+    if (plan?.productName?.zhHant) {
+      add(plan.productName.zhHant, maskProductName(plan, "zh-Hant"));
+    }
+    if (plan?.productName?.en) {
+      add(plan.productName.en, maskProductName(plan, "en"));
+    }
+  }
+
+  return [...map.entries()].sort((a, b) => b[0].length - a[0].length);
+}
+
+let cachedPairs = null;
+let cachedPlansRef = null;
+
+function redactionPairs(plans) {
+  if (cachedPairs && cachedPlansRef === plans) return cachedPairs;
+  cachedPlansRef = plans;
+  cachedPairs = buildRedactionPairs(plans);
+  return cachedPairs;
+}
+
+function redactExportText(text, plans) {
+  let out = String(text ?? "");
+  if (!out) return out;
+  for (const [from, to] of redactionPairs(plans)) {
+    if (out.includes(from)) out = out.split(from).join(to);
+  }
+  return out;
+}
+
+/** Walk an export subtree and redact text nodes + common attributes. */
+function redactExportDom(root, plans) {
+  if (!root) return;
+  const walk = (node) => {
+    if (node.nodeType === 3) {
+      const next = redactExportText(node.nodeValue, plans);
+      if (next !== node.nodeValue) node.nodeValue = next;
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    for (const attr of ["aria-label", "title", "alt"]) {
+      if (node.hasAttribute?.(attr)) {
+        const cur = node.getAttribute(attr);
+        const next = redactExportText(cur, plans);
+        if (next !== cur) node.setAttribute(attr, next);
+      }
+    }
+    for (const child of Array.from(node.childNodes)) walk(child);
+  };
+  walk(root);
+}
+
 /* ---- js/export-rec-label.js ---- */
 /**
  * Recommendation ink label for PDF page 1 only.
@@ -3390,6 +3715,7 @@ function exportRateScenariosHtml(plan, inputs, opts) {
 }
 
 /* ---- js/app.js ---- */
+
 
 
 
@@ -5532,12 +5858,24 @@ function bind() {
   }
 
   function setExportBusy(busy) {
-    const ids = ["btn-print", "btn-print-results", "btn-download-pdf", "btn-print-page"];
+    const ids = [
+      "btn-print",
+      "btn-print-results",
+      "btn-print-masked",
+      "btn-print-results-masked",
+      "btn-download-pdf",
+      "btn-print-page",
+    ];
     for (const id of ids) {
       const btn = document.getElementById(id);
       if (!btn) continue;
       btn.disabled = busy;
-      if (id === "btn-print" || id === "btn-print-results") {
+      if (
+        id === "btn-print" ||
+        id === "btn-print-results" ||
+        id === "btn-print-masked" ||
+        id === "btn-print-results-masked"
+      ) {
         if (busy) btn.setAttribute("aria-busy", "true");
         else btn.removeAttribute("aria-busy");
       }
@@ -5546,6 +5884,13 @@ function bind() {
 
   function primaryExportButtons() {
     return [document.getElementById("btn-print"), document.getElementById("btn-print-results")].filter(Boolean);
+  }
+
+  function maskedExportButtons() {
+    return [
+      document.getElementById("btn-print-masked"),
+      document.getElementById("btn-print-results-masked"),
+    ].filter(Boolean);
   }
 
   function proposalFileName() {
@@ -5558,8 +5903,9 @@ function bind() {
     });
   }
 
-  function proposalShareCopy() {
-    return `${t(state.lang, "printDocTitle")} — ${planFull(currentPlan())}`;
+  function proposalShareCopy({ masked = false } = {}) {
+    const planLabel = masked ? planFullMasked(currentPlan(), state.lang) : planFull(currentPlan());
+    return `${t(state.lang, "printDocTitle")} — ${planLabel}`;
   }
 
   function cloneForExport(el) {
@@ -5572,16 +5918,18 @@ function bind() {
     return page;
   }
 
-  function buildProposalExportRoot() {
+  function buildProposalExportRoot({ masked = false } = {}) {
     const existing = document.querySelector(".proposal-export");
     if (existing) existing.remove();
 
     const result = compute();
     const lang = state.lang;
+    const plan = currentPlan();
     const featuredN = exportYearN(currentPlan(), result);
     const root = document.createElement("div");
     root.className = "proposal-export";
     root.setAttribute("aria-hidden", "true");
+    if (masked) root.dataset.exportMasked = "1";
 
     const page1 = makeExportPage();
     page1.dataset.page = "1";
@@ -5603,6 +5951,18 @@ function bind() {
     if (printHead) {
       printHead.classList.remove("print-only");
       printHead.hidden = false;
+      if (masked) {
+        const metaEl = printHead.querySelector("#print-meta");
+        if (metaEl) {
+          const full = planFull(plan, lang);
+          const maskedFull = planFullMasked(plan, lang);
+          if (full && metaEl.textContent.includes(full)) {
+            metaEl.textContent = metaEl.textContent.split(full).join(maskedFull);
+          } else {
+            metaEl.textContent = redactExportText(metaEl.textContent, PLANS);
+          }
+        }
+      }
       page1.appendChild(printHead);
     }
 
@@ -5612,7 +5972,11 @@ function bind() {
     const heading = document.getElementById("plan-heading");
     const premium = document.getElementById("print-premium");
     if (kicker) ident.appendChild(kicker.cloneNode(true));
-    if (heading) ident.appendChild(heading.cloneNode(true));
+    if (heading) {
+      const headingClone = heading.cloneNode(true);
+      if (masked) headingClone.textContent = planFullMasked(plan, lang);
+      ident.appendChild(headingClone);
+    }
     if (premium) {
       const prem = premium.cloneNode(true);
       prem.classList.remove("print-only");
@@ -5684,8 +6048,8 @@ function bind() {
     page3.appendChild(exportContinuationBar());
 
     const scenarioWrap = document.createElement("div");
-    const scenarioInputs = baseScheduleInputs(inputsFromState(currentPlan()));
-    scenarioWrap.innerHTML = exportRateScenariosHtml(currentPlan(), scenarioInputs, {
+    const scenarioInputs = baseScheduleInputs(inputsFromState(plan));
+    scenarioWrap.innerHTML = exportRateScenariosHtml(plan, scenarioInputs, {
       lang,
       featuredYear: featuredN,
       formatMoney: (amount, tone) => exportScenarioFormatMoney(result, lang, amount, tone),
@@ -5704,7 +6068,7 @@ function bind() {
     if (proof) page4.appendChild(proof);
 
     const profileWrap = document.createElement("div");
-    profileWrap.innerHTML = exportPlanProfileHtml(currentPlan(), result, lang);
+    profileWrap.innerHTML = exportPlanProfileHtml(plan, result, lang);
     const profile = profileWrap.firstElementChild;
     if (profile) page4.appendChild(profile);
 
@@ -5725,6 +6089,9 @@ function bind() {
     root.appendChild(page3);
     root.appendChild(page4);
     root.appendChild(page5);
+
+    if (masked) redactExportDom(root, PLANS);
+
     document.body.appendChild(root);
     return root;
   }
@@ -5825,14 +6192,14 @@ function bind() {
     }
   }
 
-  async function shareOrDownloadPdf(blob, filename) {
+  async function shareOrDownloadPdf(blob, filename, { masked = false } = {}) {
     const file = new File([blob], filename, { type: "application/pdf" });
     if (canSharePdfFile(file)) {
       try {
         await navigator.share({
           files: [file],
           title: t(state.lang, "printDocTitle"),
-          text: proposalShareCopy(),
+          text: proposalShareCopy({ masked }),
         });
         return "shared";
       } catch (err) {
@@ -5866,10 +6233,10 @@ function bind() {
     });
   }
 
-  async function generateProposalPdfBlob() {
+  async function generateProposalPdfBlob({ masked = false } = {}) {
     await loadPdfLibraries();
     await waitForExportPaint();
-    const root = buildProposalExportRoot();
+    const root = buildProposalExportRoot({ masked });
     try {
       /* Keep the export root on-screen but invisible. Huge negative left breaks
          html2canvas bounds on iOS Safari (getBoundingClientRect ≈ -12000). */
@@ -5938,19 +6305,20 @@ function bind() {
     }
   }
 
-  async function exportProposalPdf({ forceDownload = false } = {}) {
-    const primaries = primaryExportButtons();
+  async function exportProposalPdf({ forceDownload = false, masked = false } = {}) {
+    const actionButtons = masked ? maskedExportButtons() : primaryExportButtons();
+    const labelKey = masked ? "exportProposalMasked" : "exportProposal";
     setExportBusy(true);
     setExportStatus(t(state.lang, "exportPreparing"));
-    for (const primary of primaries) primary.textContent = t(state.lang, "exportPreparing");
+    for (const btn of actionButtons) btn.textContent = t(state.lang, "exportPreparing");
     try {
-      const blob = await generateProposalPdfBlob();
+      const blob = await generateProposalPdfBlob({ masked });
       const filename = proposalFileName();
       if (forceDownload) {
         downloadPdfBlob(blob, filename);
         setExportStatus("");
       } else {
-        const outcome = await shareOrDownloadPdf(blob, filename);
+        const outcome = await shareOrDownloadPdf(blob, filename, { masked });
         const statusEl = document.getElementById("export-status");
         const preparing = t(state.lang, "exportPreparing");
         if (outcome === "shared" || outcome === "cancelled") setExportStatus("");
@@ -5962,7 +6330,7 @@ function bind() {
       setExportStatus(t(state.lang, "exportFailed"));
     } finally {
       setExportBusy(false);
-      for (const primary of primaries) primary.textContent = t(state.lang, "exportProposal");
+      for (const btn of actionButtons) btn.textContent = t(state.lang, labelKey);
     }
   }
 
@@ -5973,6 +6341,18 @@ function bind() {
   if (resultsExportBtn) {
     resultsExportBtn.addEventListener("click", () => {
       exportProposalPdf();
+    });
+  }
+  const maskedExportBtn = document.getElementById("btn-print-masked");
+  if (maskedExportBtn) {
+    maskedExportBtn.addEventListener("click", () => {
+      exportProposalPdf({ masked: true });
+    });
+  }
+  const resultsMaskedBtn = document.getElementById("btn-print-results-masked");
+  if (resultsMaskedBtn) {
+    resultsMaskedBtn.addEventListener("click", () => {
+      exportProposalPdf({ masked: true });
     });
   }
   const downloadBtn = document.getElementById("btn-download-pdf");
